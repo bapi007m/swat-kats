@@ -12,7 +12,7 @@ export const COL = { cy: new THREE.Color(1.2, 5, 6.5), red: new THREE.Color(7, 1
 export const UP = V(0, 1, 0); const S = V(), M4 = new THREE.Matrix4();
 export const face = (o: THREE.Object3D, d: THREE.Vector3, up = UP) => o.quaternion.setFromRotationMatrix(M4.lookAt(V(), d, up));
 
-// ---------------------------------------------------------------- Wrecker's missiles
+// ---------------------------------------------------------------- Razor's missiles
 export type Mis = "seeker" | "hammer" | "hail" | "hush";
 export interface MisSpec { id: Mis; name: string; key: string; max: number; reload: number; color: string; tint: THREE.Color; use: string }
 export const MISSILES: MisSpec[] = [
@@ -55,7 +55,7 @@ export abstract class Stage {
   private script?: Generator<Beat>; private wait: Beat = 0; checkpoint = 0;
   constructor(protected c: Ctx, mood: Mood, span = 280, unit = 1, floor = -5) { this.world = new World(c.engine.renderer, mood, span); this.scene = this.world.scene; this.fx = new FX(this.scene, unit, floor); this.bolts = new Bolts(this.scene); c.engine.speed = 0; }
   protected run(s: Generator<Beat>) { this.script = s; this.wait = 0; }
-  say(w: Cast, t: string) { this.c.hud.radio(w as "pim", t); }
+  say(w: Cast, t: string) { this.c.hud.radio(w as "tbone", t); }
   get health() { return clamp(this.hp / this.maxHp, 0, 1); } get accuracy() { return this.shots ? Math.min(1, this.hits / this.shots) : 0; }
   alive(s?: Sort) { return this.foes.filter(f => !f.dead && (!s || f.sort === s)); }
   mark(p: THREE.Vector3, name: string, color = "#ffb648") { const m = { p: p.clone(), name, color, on: true }; this.markers.push(m); return m; }
@@ -161,7 +161,7 @@ export abstract class Stage {
     H.radar(g, 92, h - 100, 68, this.planYaw(), [...this.markers.filter(m => m.on).map(m => ({ ...this.plan(m.p), c: m.color })), ...this.foes.filter(f => !f.hidden && (!f.quiet || f.pos.distanceTo(this.pos) < 850)).map(f => ({ ...this.plan(f.pos), c: f.quiet ? "#c9a27a" : "#ff6a7a" }))], 900); H.vitals(g, w, h, rows); H.top(g, w, this.objective, this.score, this.combo); if (this.timer) H.text(g, this.timer, 36, 70, 18, "#ffcf9f"); if (this.bossName) H.boss(g, w, this.bossName, this.bossHp()); if (this.warn < 420 && this.time % 0.34 < 0.2) H.alert(g, w, h, "MISSILE INCOMING");
   }
   protected drawMissiles(g: CanvasRenderingContext2D, w: number, h: number) {
-    const H = this.c.hud, adv = this.advice(), L = MISSILES.filter(m => this.arms.includes(m.id)); L.forEach((m, i) => { const y = h - 44 - (L.length - 1 - i) * 36, on = this.sel === m.id && !this.nova?.on; g.fillStyle = on ? "rgba(11,111,120,.82)" : "rgba(6,14,22,.6)"; g.fillRect(w - 236, y - 15, 212, 31); if (adv === m.id) { g.strokeStyle = m.color; g.lineWidth = 2; g.strokeRect(w - 236, y - 15, 212, 31); } H.text(g, m.key, w - 224, y, 15, "#b9c9cc"); H.text(g, m.name, w - 204, y, 17, on ? "#fff" : "#cfd8d8"); for (let k = 0; k < m.max; k++) { g.fillStyle = k < this.ammo[m.id] ? m.color : "rgba(255,255,255,.13)"; g.fillRect(w - 34 - (m.max - 1 - k) * 11, y - 7, 6, 14); } }); this.nova?.draw(g, w, h, h - 44 - L.length * 36, (p, a, b) => this.project(p, a, b), d => this.metres(d)); if (adv && adv !== this.sel && !this.nova?.on) H.text(g, `Wrecker: try ${MISSILES.find(m => m.id === adv)!.name} (V)`, w - 24, h - 44 - (L.length + (this.nova ? 1 : 0)) * 36, 16, "#ffcf9f", "right");
+    const H = this.c.hud, adv = this.advice(), L = MISSILES.filter(m => this.arms.includes(m.id)); L.forEach((m, i) => { const y = h - 44 - (L.length - 1 - i) * 36, on = this.sel === m.id && !this.nova?.on; g.fillStyle = on ? "rgba(11,111,120,.82)" : "rgba(6,14,22,.6)"; g.fillRect(w - 236, y - 15, 212, 31); if (adv === m.id) { g.strokeStyle = m.color; g.lineWidth = 2; g.strokeRect(w - 236, y - 15, 212, 31); } H.text(g, m.key, w - 224, y, 15, "#b9c9cc"); H.text(g, m.name, w - 204, y, 17, on ? "#fff" : "#cfd8d8"); for (let k = 0; k < m.max; k++) { g.fillStyle = k < this.ammo[m.id] ? m.color : "rgba(255,255,255,.13)"; g.fillRect(w - 34 - (m.max - 1 - k) * 11, y - 7, 6, 14); } }); this.nova?.draw(g, w, h, h - 44 - L.length * 36, (p, a, b) => this.project(p, a, b), d => this.metres(d)); if (adv && adv !== this.sel && !this.nova?.on) H.text(g, `Razor: try ${MISSILES.find(m => m.id === adv)!.name} (V)`, w - 24, h - 44 - (L.length + (this.nova ? 1 : 0)) * 36, 16, "#ffcf9f", "right");
   }
   abstract update(dt: number): void; abstract draw(g: CanvasRenderingContext2D, w: number, h: number): void;
   cheat() { const f = this.foes.find(f => !f.dead); if (f) { f.shield = false; this.kill(f); } }

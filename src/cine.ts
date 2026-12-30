@@ -5,7 +5,7 @@ import { makeActor, type Actor, type Cast } from "./cast"; import { Metro, makeS
 export type SetName = "storm" | "yard" | "city" | "citynight" | "pier" | "lair" | "dawn" | "bridge" | "orbit" | "deck" | "island";
 type P = [number, number, number];
 /** One camera shot. The camera drifts from `cam` to `to` while the line is on screen. */
-export interface Shot { set: SetName; cam: P; to?: P; look: P; lookTo?: P; fov?: number; who?: Cast; text?: string; dur?: number; flash?: boolean; cue?: string; build?: [number, number]; cast?: [Cast, number, number, number][]; music?: Theme }
+export interface Shot { set: SetName; cam: P; to?: P; look: P; lookTo?: P; fov?: number; who?: Cast; text?: string; dur?: number; flash?: boolean; cue?: string; build?: [number, number]; cast?: [Cast, number, number, number][]; /** T-Bone and Razor have their hand launchers up. */ armed?: boolean; music?: Theme }
 const HALF = Math.PI / 2;
 interface Stagecraft { /** Where the shots are measured from. */ base?: THREE.Vector3; world: World; fx: FX; actors: Map<Cast, Actor>; cue(c: string): void; build(v: number): void; tick(dt: number, t: number): void }
 
@@ -46,7 +46,7 @@ export class Cine {
   constructor(private c: Ctx, private shots: Shot[]) { this.el.classList.add("on"); this.next(); }
   private next() {
     this.i++; const s = this.shots[this.i]; if (!s) { this.done = true; return; } this.s = s; this.t = 0; this.read = s.dur ?? 2.2 + (s.text?.length ?? 0) * 0.055; if (s.set !== this.name) { this.dropSet(); this.set = makeSet(this.c, s.set); this.name = s.set; this.scene = this.set.world.scene; this.setT = 0; }
-    if (s.cast) { for (const a of this.set!.actors.values()) a.root.removeFromParent(); this.set!.actors.clear(); for (const [w, x, z, r] of s.cast) { const a = makeActor(w); a.root.position.set(x, 0, z); a.root.rotation.y = r; if (this.set!.base) { const g = new THREE.Group(); g.position.copy(this.set!.base); g.add(a.root); this.scene.add(g); } else this.scene.add(a.root); this.set!.actors.set(w, a); } } if (s.cue) for (const q of s.cue.split(" ")) this.set!.cue(q); if (s.music) this.c.score.play(s.music); const view = document.getElementById("view")!; if (view.classList.contains("past") !== !!s.flash) this.c.engine.flash = 0.9; view.classList.toggle("past", !!s.flash); this.cap.textContent = s.flash ? "Ten years ago" : "";
+    if (s.cast) { for (const a of this.set!.actors.values()) a.root.removeFromParent(); this.set!.actors.clear(); for (const [w, x, z, r] of s.cast) { const a = makeActor(w, s.armed); a.root.position.set(x, 0, z); a.root.rotation.y = r; if (this.set!.base) { const g = new THREE.Group(); g.position.copy(this.set!.base); g.add(a.root); this.scene.add(g); } else this.scene.add(a.root); this.set!.actors.set(w, a); } } if (s.cue) for (const q of s.cue.split(" ")) this.set!.cue(q); if (s.music) this.c.score.play(s.music); const view = document.getElementById("view")!; if (view.classList.contains("past") !== !!s.flash) this.c.engine.flash = 0.9; view.classList.toggle("past", !!s.flash); this.cap.textContent = s.flash ? "Ten years ago" : "";
     this.el.classList.toggle("line", !!s.text); this.el.classList.toggle("plain", !s.who || s.who === "narrator"); this.nm.textContent = s.who ? NAMES[s.who] ?? "" : ""; this.tx.textContent = s.text ?? ""; this.img.src = (s.who && this.c.hud.portraits[s.who]) || "data:,"; this.c.engine.speed = 0;
   }
   skip() { this.done = true; }

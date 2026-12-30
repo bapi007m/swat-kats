@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { Kit, box, cone, cyl, glow, loft, makeHero, plate, sph, std, tor } from "./core/models";
+import { Kit, box, cone, cyl, glow, loft, plate, sph, std, tor } from "./core/models"; import { makeCrew, makeRider } from "./heroes";
 import { armour, at, crest, decal, flat, flip, hull, lathe, plume } from "./jet";
 
 /** The Turbokat's smaller sisters: same armour, same gold-ringed turbines, same crest. */
@@ -23,18 +23,7 @@ const name = (t: string, w: number, h: number) => decal(w, h, g => { g.font = `i
 /** Lay a sign flat on a flank, reading correctly from both sides. */
 const flank = (o: THREE.Object3D, mk: () => THREE.Mesh, x: number, y: number, z: number, tilt = 0, toe = 0) => { for (const s of [1, -1]) { const d = mk(); d.position.set(s * x, y, z); d.rotation.set(0, s * (HP + toe), 0); d.rotateX(-tilt); o.add(d); } };
 
-const LEATHER: Record<number, number> = { 0x0d6d78: 0x20232b, 0x7a3f1f: 0x20232b, 0xe9e3d3: 0xc40d18, 0x2f5d50: 0xc40d18, 0xc8703a: 0xf2aa00 };
-/** Someone sitting astride: real knees and elbows, in black and red riding leathers. */
-function rider(p: Paints, who: "pim" | "brannock", o: { seat: P3; lean: number; knee: P3; foot: P3; hand: P3; s: number }) {
-  const r = makeHero(who), g = new THREE.Group(), k = new Kit(), B = who === "pim" ? 1 : 1.2, suit = std(0x20232b, 0.15, 0.6), paw = std(who === "pim" ? 0x3a1a12 : 0x24262b, 0, 0.8); for (const l of [...r.legs, ...r.arms]) l.removeFromParent();
-  r.root.traverse((m: any) => { if (!m.isMesh) return; m.castShadow = true; const c = m.material?.color as THREE.Color | undefined; if (c && LEATHER[c.getHex()] !== undefined) c.set(LEATHER[c.getHex()]!); }); r.root.scale.setScalar(o.s); r.root.position.set(o.seat[0], o.seat[1] - 0.68 * o.s, o.seat[2]); r.root.rotation.x = -o.lean; r.head.rotation.x = o.lean * 0.9; if (r.tail) { r.tail.scale.setScalar(0.62); r.tail.rotation.set(-0.5, who === "pim" ? 0.95 : 0, 0); } r.root.updateMatrix(); g.add(r.root);
-  for (const s of [1, -1]) {
-    const hip = W(s * 0.2 * B * o.s + o.seat[0], o.seat[1] + 0.16 * o.s, o.seat[2] - 0.05), kn = W(s * o.knee[0], o.knee[1], o.knee[2]), ft = W(s * o.foot[0], o.foot[1], o.foot[2]), sh = W(s * 0.52 * B, 1.7, 0).applyMatrix4(r.root.matrix), hd = W(s * o.hand[0], o.hand[1], o.hand[2]), el = sh.clone().add(hd).multiplyScalar(0.5).add(W(s * 0.13, -0.13, 0.04));
-    limb(k, suit, hip, kn, 0.2 * B * o.s, 0.16 * B * o.s); limb(k, suit, kn, ft, 0.15 * B * o.s, 0.12 * B * o.s); k.add(p.red, box(0.2 * B * o.s, 0.26 * o.s, 0.16 * o.s), [kn.x, kn.y, kn.z - 0.12 * o.s], [0.5, 0, 0]).add(p.dark, box(0.24 * B * o.s, 0.2 * o.s, 0.5 * o.s), [ft.x, ft.y - 0.08, ft.z - 0.07]); limb(k, suit, sh, el, 0.14 * B * o.s, 0.12 * B * o.s); limb(k, p.red, el, hd, 0.13 * B * o.s, 0.1 * B * o.s); k.add(paw, sph(0.15 * B * o.s, 12, 8), [hd.x, hd.y, hd.z]);
-  } g.add(k.build()); return g;
-}
-
-/** Cyclotron: a heavy, fully faired superbike built round two turbines and an arsenal. Talon rides, Wrecker mans the guns from the pillion. Faces -z. */
+/** Cyclotron: a heavy, fully faired superbike built round two turbines and an arsenal. T-Bone rides, Razor mans the guns from the pillion. Faces -z. */
 export function makeBike(): Machine {
   const p = paints(), obj = new THREE.Group(), body = new THREE.Group(), spin: THREE.Object3D[] = [], k = new Kit(), Zf = -2.12, Zr = 1.95, Rf = 0.7, Rr = 0.76; obj.add(body); for (const m of [p.black, p.red]) { m.clearcoat = 0.7; m.clearcoatRoughness = 0.18; m.envMapIntensity = 0.95; }
   // bulbous nose, full fairing round the motor, belly pan, muscular tank and humped tail
@@ -65,7 +54,7 @@ export function makeBike(): Machine {
   const guns = [1, -1].map(s => { const g = new THREE.Group(), q = new Kit().add(p.black, loft([[-0.5, 0.13, 0.15, 0, 3], [-0.2, 0.2, 0.24, 0, 3], [0.4, 0.2, 0.24, 0, 3], [0.62, 0.1, 0.12, 0, 3]], 20)).add(p.gold, tor(0.16, 0.035, 26), [0, 0.07, -0.5]).add(p.red, box(0.42, 0.06, 0.6), [0, 0.24, 0.1]).add(p.blue, box(0.43, 0.03, 0.4), [0, 0.02, 0.1]); for (const [x, y] of [[-0.08, -0.17], [0.08, -0.17], [-0.08, -0.32], [0.08, -0.32]] as const) q.add(p.steel, cyl(0.075, 0.075, 0.8, 12), [x, y, -0.15], [HP, 0, 0]).add(p.red, cyl(0.005, 0.06, 0.16, 12), [x, y, -0.6], [-HP, 0, 0]); g.add(q.build()); const b = new Kit().add(p.dark, cyl(0.05, 0.05, 0.8, 10), [0, 0, -0.85], [HP, 0, 0]); for (let i = 0; i < 6; i++) b.add(p.steel, cyl(0.03, 0.03, 0.85, 8), [Math.cos(i * 1.047) * 0.09, Math.sin(i * 1.047) * 0.09, -0.88], [HP, 0, 0]); b.add(p.dark, tor(0.1, 0.025, 20), [0, 0, -1.2]); const o = b.build(); o.position.y = 0.07; o.userData.barrel = true; g.add(o); g.position.set(s * 1.02, 1.98, 1.72); body.add(g); return g; }); const arm = new Kit(); both(arm, p.steel, at(cyl(0.07, 0.07, 0.56, 12), [0.76, 1.94, 1.76], [0, 0, HP])); body.add(arm.build());
   // fat tyres on turbine wheels with twin brake discs
   const wheel = (z: number, r: number, w: number) => { const t = r * 0.27, q = new Kit().add(p.rubber, tor(r - t, t, 52), [0, 0, 0], [0, HP, 0], [1, 1, w]).add(p.gold, tor(r - t * 1.9, t * 0.3, 44), [0, 0, 0], [0, HP, 0], [1, 1, w * 2.4]); both(q, p.blue, at(tor(r * 0.5, 0.016, 40), [t * w * 0.72, 0, 0], [0, HP, 0])); both(q, p.steel, at(cyl(r * 0.44, r * 0.44, 0.03, 36), [t * w * 0.66, 0, 0], [0, 0, HP])); for (let i = 0; i < 9; i++) { const a = i * 0.698; both(q, p.blade, at(box(0.05, r * 0.42, r * 0.13), [t * w * 0.74, Math.cos(a) * r * 0.27, Math.sin(a) * r * 0.27], [a, 0, 0])); } both(q, p.gold, at(cyl(r * 0.13, r * 0.16, 0.1, 18), [t * w * 0.8, 0, 0], [0, 0, HP])); both(q, p.core, at(cyl(r * 0.07, r * 0.07, 0.03, 14), [t * w * 0.8 + 0.06, 0, 0], [0, 0, HP])); const o = q.build(); o.position.set(0, r, z); body.add(o); spin.push(o); }; wheel(Zf, Rf, 1.25); wheel(Zr, Rr, 1.8);
-  const R = [rider(p, "pim", { seat: [0, 1.7, 0.42], lean: 0.62, knee: [0.72, 1.5, -0.3], foot: [0.86, 0.84, 0.5], hand: [0.62, 1.96, -0.98], s: 0.66 }), rider(p, "brannock", { seat: [0, 1.98, 1.24], lean: 0.2, knee: [0.72, 1.74, 0.62], foot: [0.8, 1.12, 1.12], hand: [0.34, 2.04, 0.42], s: 0.64 })]; R.forEach(r => body.add(r));
+  const R = [makeRider("tbone", { seat: [0, 1.7, 0.42], lean: 0.62, knee: [0.72, 1.5, -0.3], foot: [0.86, 0.84, 0.5], hand: [0.62, 1.96, -0.98], s: 0.66 }), makeRider("razor", { seat: [0, 1.98, 1.24], lean: 0.2, knee: [0.72, 1.74, 0.62], foot: [0.8, 1.12, 1.12], hand: [0.34, 2.04, 0.42], s: 0.64 })]; R.forEach(r => body.add(r));
   return { obj, body, spin, muzzle: W(0.6, 1.02, -2.7), riders: R, guns, axle: { f: [Zf, Rf], r: [Zr, Rr] } };
 }
 
@@ -80,30 +69,99 @@ export function makeHover(): Machine {
   for (const s of [1, -1]) { const x = s * 1.55, y = 2.75, z = 3; k.add(p.black, flat(lathe([[1.06, -0.5], [1.12, 0.1], [1.06, 1], [0.86, 1.5]], 18)), [x, y, z]).add(p.gold, lathe([[0.88, -0.35], [0.9, -0.68], [1, -0.84], [1.13, -0.78], [1.2, -0.55], [1.18, -0.3]], 44), [x, y, z]).add(p.grey, flat(lathe([[1.14, 0.3], [1.14, 0.6]], 18)), [x, y, z]).add(p.red, flat(lathe([[1.08, 0.9], [0.96, 1.3]], 18)), [x, y, z]).add(p.blue, tor(0.85, 0.025, 40), [x, y, z - 0.2]).add(p.soft, new THREE.CircleGeometry(0.84, 30).rotateY(Math.PI), [x, y, z + 0.05]).add(p.soft, new THREE.CircleGeometry(0.82, 30), [x, y, z + 1.44]).add(p.core, new THREE.CircleGeometry(0.34, 24), [x, y, z + 1.46]).add(p.coal, box(0.3, 1, 1), [x, 1.7, z + 0.2]); const f = fan(p, 0.84, 14); f.position.set(x, y, z - 0.35); body.add(f); spin.push(f); }
   k.add(p.dark, box(1, 0.16, 3), [0, 2.02, -1.6]).add(p.blue, box(0.6, 0.2, 0.03), [0, 2.28, -3.05], [-0.5, 0, 0]); body.add(k.build()); for (const s of [1, -1]) { const f = fin(p, s, 0.62); f.position.set(s * 0.6, 2.1, 1.5); f.rotation.z = s * 1.15; body.add(f); }
   const fr = new Kit(); for (const [z, w, h] of [[-3.7, 0.52, 0.52], [-1.72, 0.84, 1.42], [0.25, 0.68, 1.16]] as const) fr.add(p.black, loft([[z - 0.07, w + 0.03, h + 0.03, 1.98], [z + 0.07, w + 0.03, h + 0.03, 1.98]], 32)); body.add(fr.build()); const pane = new THREE.Mesh(loft([[-4.5, 0.05, 0.04, 1.74], [-3.7, 0.52, 0.52, 1.95], [-2.6, 0.8, 1.22, 1.98], [-1.7, 0.84, 1.42, 1.98], [-0.6, 0.8, 1.4, 1.98], [0.3, 0.66, 1.12, 1.98], [1.3, 0.2, 0.3, 2.08]], 36), glass()); flank(body, () => name("HOVERTRON", 3, 0.56), 3.24, 0.5, -0.4, 0, 0.095);
-  const R = [rider(p, "pim", { seat: [0, 2.12, -2.2], lean: 0, knee: [0.26, 2.26, -2.7], foot: [0.26, 2.12, -3.05], hand: [0.24, 2.42, -2.85], s: 0.52 }), rider(p, "brannock", { seat: [0, 2.16, -0.55], lean: 0, knee: [0.3, 2.28, -1.05], foot: [0.3, 2.14, -1.4], hand: [0.26, 2.46, -1.2], s: 0.5 })]; R.forEach(r => body.add(r)); body.add(pane);
+  const R = [makeRider("tbone", { seat: [0, 2.12, -2.2], lean: 0, knee: [0.26, 2.26, -2.7], foot: [0.26, 2.12, -3.05], hand: [0.24, 2.42, -2.85], s: 0.52 }), makeRider("razor", { seat: [0, 2.16, -0.55], lean: 0, knee: [0.3, 2.28, -1.05], foot: [0.3, 2.14, -1.4], hand: [0.26, 2.46, -1.2], s: 0.5 })]; R.forEach(r => body.add(r)); body.add(pane);
   return { obj, body, spin, muzzle: W(1.35, 1.42, -4.6), riders: R };
 }
 
-/** Turbomole: the Turbokat's armour, turbines and crest on tracks, behind a plasma drill. Built facing -z, then turned to face +x for the side-on tunnels. */
-export function makeTurbomole(): Machine {
-  const p = paints(), obj = new THREE.Group(), body = new THREE.Group(), ship = new THREE.Group(), spin: THREE.Object3D[] = [], flames: THREE.Mesh[] = [], k = new Kit(); obj.add(body); body.add(ship); ship.rotation.y = -HP;
-  hull(k, [[-2.5, 1.3, 1.05, 0.1, -1], [-1.5, 1.66, 1.35, 0.14, -1.15], [0.6, 1.76, 1.5, 0.16, -1.2], [2.4, 1.6, 1.36, 0.14, -1.1], [3.5, 1.1, 0.95, 0.1, -0.7]], (i, j) => j === 0 ? p.coal : j === 1 ? (i % 2 ? p.black : p.red) : j === 2 ? (i === 1 ? p.red : p.black) : j === 3 ? p.black : p.grey);
-  both(k, p.blue, at(box(0.05, 0.1, 2.6), [1.78, 0.2, -0.3])); both(k, p.gold, at(box(0.5, 0.06, 0.14), [0.95, 1.36, 1.1], [0, 0.35, -0.5])); both(k, p.gold, at(box(0.5, 0.06, 0.14), [0.95, 1.36, 1.5], [0, 0.35, -0.5])); for (let i = 0; i < 5; i++) k.add(p.grey, box(0.8, 0.06, 0.12), [0, 1.52, 1 + i * 0.28], [0.5, 0, 0]);
-  // armoured tracks with gold hubs and a running light
-  for (const s of [1, -1]) { const x = s * 1.62; k.add(p.rubber, box(0.72, 0.98, 3.9), [x, -1.42, 0.35]); for (const z of [-1.6, 2.3]) k.add(p.rubber, cyl(0.49, 0.49, 0.72, 22), [x, -1.42, z], [0, 0, HP]); for (let i = 0; i < 15; i++) k.add(p.dark, box(0.78, 1.08, 0.1), [x, -1.42, -1.55 + i * 0.27]); for (let i = 0; i < 5; i++) k.add(p.steel, cyl(0.32, 0.32, 0.86, 18), [x, -1.5, -1.55 + i * 0.95], [0, 0, HP]).add(p.gold, cyl(0.14, 0.14, 0.92, 14), [x, -1.5, -1.55 + i * 0.95], [0, 0, HP]); k.add(p.red, flat(box(0.84, 0.16, 4.5)), [x, -0.88, 0.35]).add(p.black, box(0.5, 0.52, 3.5), [s * 1.72, -0.56, 0.4]).add(p.blue, box(0.06, 0.06, 4), [x + s * 0.42, -0.98, 0.35]); }
-  flank(ship, () => name("TURBOMOLE", 3, 0.46), 1.985, -0.56, 0.4);
-  // gold-ringed side turbines
-  for (const s of [1, -1]) { const x = s * 1.95, y = 0.72, z = 1.5; k.add(p.black, flat(lathe([[0.72, -0.4], [0.78, 0.1], [0.74, 1.1], [0.52, 1.9]], 18)), [x, y, z]).add(p.red, flat(lathe([[0.8, 0.5], [0.77, 0.95]], 18)), [x, y, z]).add(p.gold, lathe([[0.6, -0.3], [0.62, -0.52], [0.7, -0.64], [0.79, -0.58], [0.83, -0.4], [0.8, -0.2]], 40), [x, y, z]).add(p.soft, new THREE.CircleGeometry(0.6, 28).rotateY(Math.PI), [x, y, z]).add(p.core, new THREE.CircleGeometry(0.4, 24), [x, y, z + 1.86]).add(p.blue, box(0.05, 0.1, 0.9), [x + s * 0.77, y, z + 0.2]); const f = new THREE.Group(), q = fan(p, 0.58, 12), hub = new THREE.Group(); f.add(q); q.rotation.y = -HP; hub.add(f); hub.rotation.y = HP; hub.position.set(x, y, z - 0.25); ship.add(hub); spin.push(f);
-    for (const c of [false, true]) { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.02, c ? 0.26 : 0.5, 1, 22, 8, true).rotateX(HP).translate(0, 0, 0.5), plume(c)); m.position.set(x, y, z + 1.86); ship.add(m); flames.push(m); }
-    // plasma cannon on the shoulder, and headlamps
-    k.add(p.coal, flat(box(0.5, 0.5, 1.5)), [s * 1.25, 1.5, -0.7]).add(p.steel, cyl(0.12, 0.15, 1.9, 14), [s * 1.25, 1.52, -2.1], [HP, 0, 0]).add(p.dark, cyl(0.2, 0.2, 0.45, 14), [s * 1.25, 1.52, -2.9], [HP, 0, 0]).add(p.gold, tor(0.17, 0.04, 20), [s * 1.25, 1.52, -2.3]).add(p.core, cyl(0.1, 0.1, 0.04, 14), [s * 1.25, 1.52, -3.14], [HP, 0, 0]).add(p.blue, box(0.04, 0.08, 1), [s * 1.52, 1.52, -0.7]).add(p.core, box(0.36, 0.14, 0.08), [s * 0.95, 0.72, -2.32], [0, -s * 0.3, 0]); }
-  // sensor mast
-  k.add(p.steel, cyl(0.05, 0.08, 0.9, 10), [0, 1.95, 2.5]).add(p.coal, sph(0.24), [0, 2.45, 2.5]).add(p.blue, tor(0.27, 0.035, 24), [0, 2.45, 2.5], [HP, 0, 0]); ship.add(k.build());
-  for (const s of [1, -1]) { const f = fin(p, s, 0.46); f.position.set(s * 0.6, 1.25, 1.9); f.rotation.z = s * 1.15; ship.add(f); }
-  // two seats under blue glass
-  const riders: THREE.Object3D[] = []; for (const [w, z] of [["pim", -1.05], ["brannock", 0.05]] as const) { const h = makeHero(w).head; h.removeFromParent(); h.scale.setScalar(0.5); h.position.set(0, 1.5, z); ship.add(h); riders.push(h); } const fr = new Kit(); for (const [z, w, h] of [[-0.5, 0.74, 1.02], [0.7, 0.6, 0.72]] as const) fr.add(p.black, loft([[z - 0.06, w + 0.03, h + 0.03, 1.34], [z + 0.06, w + 0.03, h + 0.03, 1.34]], 32)); ship.add(fr.build(), new THREE.Mesh(loft([[-2, 0.1, 0.05, 1.12], [-1.5, 0.56, 0.6, 1.26], [-0.7, 0.74, 1, 1.32], [0.1, 0.72, 0.98, 1.36], [0.8, 0.54, 0.66, 1.38], [1.4, 0.14, 0.12, 1.44]], 32), glass()));
-  // the drill: stepped steel, gold cutters on a spiral and burning blue seams
-  const d = new Kit(), inner = new THREE.Group(), drill = new THREE.Group(); d.add(p.red, lathe([[1.62, -0.2], [1.8, -0.05], [1.78, 0.3], [1.5, 0.5]], 40)).add(p.gold, tor(1.72, 0.07, 44), [0, 0, 0.34]); for (let i = 0; i < 5; i++) { const r = 1.62 - i * 0.32, z = -0.2 - i * 0.62; d.add(i % 2 ? p.coal : p.steel, flat(lathe([[r - 0.32, z - 0.58], [r - 0.26, z - 0.56], [r, z]], 14))).add(p.blue, tor(r - 0.27, 0.045, 36), [0, 0, z - 0.58]); }
-  for (let i = 0; i < 40; i++) { const u = i / 40, a = u * 6.283 * 3.2, r = 1.62 * (1 - u) + 0.06; for (const o of [0, Math.PI]) d.add(p.gold, cone(0.15 * (1.2 - u * 0.6), 0.5 * (1.15 - u * 0.5), 6), [Math.cos(a + o) * r, Math.sin(a + o) * r, -0.35 - u * 2.9], [-HP, 0, 0]); } d.add(p.core, cone(0.2, 0.7, 14), [0, 0, -3.5], [-HP, 0, 0]);
-  inner.add(d.build()); inner.rotation.y = -HP; drill.add(inner); drill.position.x = 2.7; body.add(drill); spin.push(drill); return { obj, body, spin, muzzle: W(3.2, 1.52, 0), riders, flames };
+/** Built along -Z, then turned to face +X in the tunnels. */
+export function makeTurbomole(doorOpen = false): Machine {
+  const p = paints(), obj = new THREE.Group(), body = new THREE.Group(), ship = new THREE.Group();
+  const k = new Kit(), flames: THREE.Mesh[] = [], riders: THREE.Object3D[] = [];
+  obj.add(body); body.add(ship); ship.rotation.y = -HP;
+  const ink = armour(0x101420), orange = armour(0xef4920), tread = armour(0x514c39);
+  const silver = std(0xbfc1be, 0.38, 0.47), edge = std(0xf4ffe9, 0.18, 0.32);
+  const windowBlue = armour(0x144880), reflection = armour(0x8edcf0);
+
+  // Extrude a side elevation (longitudinal position, height) across the vehicle.
+  function panel(points: P2[], width: number) {
+    const shape = new THREE.Shape(points.map(([z,y]) => new THREE.Vector2(-z,y)));
+    return new THREE.ExtrudeGeometry(shape, { depth: width, bevelEnabled: false })
+      .translate(0,0,-width/2).rotateY(HP);
+  }
+  hull(k, [[-2.85,1.2,0.82,0,-0.85],[-1.75,1.65,1.22,0.32,-1],
+    [1.9,1.65,1.18,0.32,-1],[3.4,1.1,0.64,0,-0.8]],
+    (i,j) => i === 0 && j < 3 ? orange : ink);
+  k.add(ink, box(2.4,1.4,5.9), [0,-0.12,0.44]);
+
+  for (const s of [-1,1]) {
+    const x = s*2.02, y = -1.09;
+    // Three recessed road wheels inside a continuous belt.
+    k.add(p.rubber, box(1.05,1.54,5), [x,y,0.25]);
+    for (const z of [-2.25,0.25,2.75]) {
+      k.add(p.rubber,cyl(0.77,0.77,1.12,24),[x,y,z],[0,0,HP])
+       .add(p.grey,cyl(0.59,0.59,1.16,16),[x,y,z],[0,0,HP])
+       .add(p.coal,tor(0.5,0.055,20),[x+s*0.59,y,z],[0,HP,0])
+       .add(silver,cyl(0.23,0.23,1.27,12),[x,y,z],[0,0,HP]);
+    }
+    function shoe(z: number, angle: number, length: number, stud: boolean) {
+      const dy = Math.cos(angle), dz = Math.sin(angle);
+      k.add(dy > -0.1 ? tread : p.dark, box(1.3,0.19,length-0.035),
+        [x,y+0.77*dy,z+0.77*dz],[angle,0,0]);
+      if (stud) for (const offset of [-0.32,0.32])
+        k.add(edge,cone(0.095,0.31,7),[x+offset,y+dy,z+dz],[angle,0,0]);
+    }
+    for (let i=0; i<5; i++) {
+      shoe(i-1.75,0,1,true);
+      shoe(i-1.75,Math.PI,1,false);
+    }
+    for (const end of [-1,1]) for (let i=0;i<5;i++)
+      shoe(0.25+end*2.5,end*(i+0.5)*Math.PI/5,0.5,i===1 || i===2);
+
+    // Swept black fins over the red exhaust bells.
+    const tail: P3 = [s*1.24,0.34,0];
+    k.add(ink,panel([[1.25,0.75],[3.92,1.54],[3.18,0.48],[2,0.12]],0.16),[s*1.58,0,0])
+     .add(silver,flat(lathe([[0.32,1.65],[0.69,2.65],[0.69,3.13]],14)),tail)
+     .add(edge,lathe([[0.71,3],[0.71,3.18]],14),tail)
+     .add(orange,flat(lathe([[0.7,3.17],[0.6,3.88],[0.45,3.88]],14)),tail)
+     .add(p.dark,new THREE.CircleGeometry(0.46,16),[tail[0],tail[1],3.87])
+     .add(p.core,new THREE.CircleGeometry(0.27,16),[tail[0],tail[1],3.89]);
+    for (const core of [false,true]) {
+      const f = new THREE.Mesh(new THREE.CylinderGeometry(0.02,core?0.23:0.43,1,22,8,true)
+        .rotateX(HP).translate(0,0,0.5),plume(core));
+      f.position.set(tail[0],tail[1],3.9); ship.add(f); flames.push(f);
+    }
+  }
+
+  // Sloping windshield and a sliding rear canopy with a black perimeter frame.
+  k.add(ink,panel([[-2.12,1],[-1.82,1.37],[-0.57,1.99],[-0.46,1]],2.1));
+  const door = new Kit();
+  door.add(ink,panel([[-0.46,0.93],[-0.57,1.99],[1.21,1.99],[1.72,1.05]],2.1));
+  for (const s of [-1,1]) {
+    k.add(windowBlue,panel([[-1.84,1.28],[-0.64,1.88],[-0.57,1.27]],0.03),[s*1.05,0,0]);
+    door.add(windowBlue,panel([[-0.38,1.26],[-0.46,1.89],[1.12,1.89],[1.44,1.26]],0.03),[s*1.05,0,0]);
+  }
+  k.add(windowBlue,box(1.93,0.045,1.33),[0,1.69,-1.19],[-0.46,0,0])
+   .add(reflection,box(1.94,0.02,0.13),[0,1.63,-1.39],[-0.46,0,0]);
+  door.add(windowBlue,box(1.92,0.04,1.55),[0,2,0.32])
+      .add(reflection,box(1.94,0.012,0.17),[0,2.025,0.28],[0,0.21,0]);
+  const hatch = door.build();
+  if (doorOpen) hatch.position.z = 0.99;
+  ship.add(k.build(),hatch);
+  for (const [who,x] of [["tbone",0.48],["razor",-0.48]] as const) {
+    const h = makeCrew(who); h.position.set(x,1.48,0); ship.add(h); riders.push(h);
+  }
+
+  // Long, alternating knife edges running down the silver cone.
+  const d = new Kit(), drill = new THREE.Group();
+  d.add(silver,flat(lathe([[0,-3.8],[1.24,-0.51],[1.24,-0.12],[1.09,0.25],[0,0.25]],24)))
+   .add(p.coal,tor(1.23,0.035,32),[0,0,-0.5]);
+  for (let i=0;i<12;i++) {
+    const long = i%2===0;
+    const blade = panel([[-3.74,0],[-0.54,1.14],[long?-0.35:-1.34,long?1.72:1.34],
+      [-2.12,0.79],[-1.94,0.98]],0.075);
+    d.add(long?edge:silver,blade,[0,0,0],[0,0,i*Math.PI/6]);
+  }
+  const bit = d.build(); bit.rotation.y = -HP; drill.add(bit);
+  drill.position.x = 2.7; body.add(drill);
+  return { obj, body, spin:[drill], muzzle:W(3.2,1.52,0), riders, flames };
 }

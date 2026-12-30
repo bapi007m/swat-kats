@@ -1,10 +1,10 @@
 import * as THREE from "three";
-import { Kit, box, cone, cyl, glow, loft, makeHero, makeUmbra, sph, std, tor } from "./core/models";
+import { Kit, box, cone, cyl, glow, loft, makeUmbra, sph, std, tor } from "./core/models"; import { makeHero } from "./heroes";
 
 import { Volcana } from "./volcana";
 
-export type Cast = "pim" | "brannock" | "ines" | "tam" | "provost" | "thrum" | "sedge" | "pleat" | "tallow" | "umbra" | "badsurat" | "badua" | "ooma" | "zib" | "luma" | "orro" | "orsa" | "tikko" | "brine" | "volcana" | "narrator";
-export const CAST: Record<Cast, string> = { pim: "TALON", brannock: "WRECKER", ines: "INES CALLOWAY", tam: "TAM", provost: "PROVOST PLUME", thrum: "DR. THRUM", sedge: "BARON SEDGE", pleat: "PLEAT", tallow: "OLD TALLOW", umbra: "???", badsurat: "BADSURAT", badua: "BADUA", ooma: "CAPTAIN OOMA", zib: "ZIB", luma: "LUMA", orro: "ORRO", orsa: "KEEPER ORSA", tikko: "TIKKO", brine: "SKIPPER BRINE", volcana: "VOLCANA", narrator: "" };
+export type Cast = "tbone" | "razor" | "chance" | "jake" | "ines" | "tam" | "provost" | "thrum" | "sedge" | "pleat" | "tallow" | "umbra" | "badsurat" | "badua" | "ooma" | "zib" | "luma" | "orro" | "orsa" | "tikko" | "brine" | "volcana" | "narrator";
+export const CAST: Record<Cast, string> = { tbone: "T-BONE", razor: "RAZOR", chance: "CHANCE", jake: "JAKE", ines: "INES CALLOWAY", tam: "TAM", provost: "PROVOST PLUME", thrum: "DR. THRUM", sedge: "BARON SEDGE", pleat: "PLEAT", tallow: "OLD TALLOW", umbra: "???", badsurat: "BADSURAT", badua: "BADUA", ooma: "CAPTAIN OOMA", zib: "ZIB", luma: "LUMA", orro: "ORRO", orsa: "KEEPER ORSA", tikko: "TIKKO", brine: "SKIPPER BRINE", volcana: "VOLCANA", narrator: "" };
 export interface Actor { root: THREE.Group; head: THREE.Object3D; arms: THREE.Object3D[]; legs?: THREE.Object3D[] }
 const HP = Math.PI / 2;
 /** Shared body: coat, legs and two arms. Everyone faces -z with feet on y = 0. */
@@ -12,17 +12,13 @@ function body(coat: THREE.Material, trim: THREE.Material, skin: THREE.Material, 
   const k = new Kit().add(coat, loft([[0.35, long ? 0.62 * w : 0.42 * w, long ? 0.55 * w : 0.34 * w, 0], [1, 0.46 * w, 0.38 * w, 0], [1.7, 0.5 * w, 0.36 * w, 0, 2.6], [2, 0.22 * w, 0.22 * w, 0]], 24).rotateX(-HP)).add(trim, tor(0.47 * w, 0.05), [0, 1.05, 0], [HP, 0, 0], [1, 0.84, 1]).add(trim, tor(0.26 * w, 0.07), [0, 1.93, 0], [HP, 0, 0]).pair(skin, box(0.26, 0.16, 0.46), [0.22 * w, 0.08, -0.08]).pair(coat, cyl(0.14, 0.13, 0.6), [0.22 * w, 0.42, 0]); for (const y of [1.25, 1.45, 1.65]) k.add(trim, sph(0.04, 8, 6), [0, y, -0.4 * w]);
   const root = k.build(), arms = [-1, 1].map(s => { const a = new Kit().add(coat, cyl(0.13, 0.11, 0.75), [0, -0.36, 0]).add(trim, cyl(0.125, 0.125, 0.08), [0, -0.7, 0]).add(skin, sph(0.13), [0, -0.82, 0]).build(); a.position.set(s * 0.5 * w, 1.72, 0); a.rotation.z = s * 0.2; root.add(a); return a; }); return { root, arms };
 }
-/** The heroes without their weapons, for scenes and portraits. */
-function unarmed(who: "pim" | "brannock", sleeve: number): Actor {
-  const r = makeHero(who), B = who === "pim" ? 1 : 1.28, suit = std(sleeve, 0.15, 0.6), plate = std(who === "pim" ? 0xe9e3d3 : 0x2f5d50, 0.5, 0.35), paw = std(who === "pim" ? 0x3a1a12 : 0x24262b, 0, 0.8); for (const a of r.arms) a.removeFromParent();
-  const arms = [-1, 1].map(s => { const a = new Kit().add(suit, cyl(0.14 * B, 0.12 * B, 0.44), [0, -0.22, 0]).add(plate, cyl(0.14 * B, 0.12 * B, 0.34), [0, -0.56, 0]).add(paw, sph(0.15 * B), [0, -0.8, 0]).build(); a.position.set(s * 0.56 * B, 1.74, 0); a.rotation.z = s * 0.22; r.torso.add(a); return a; }); return { root: r.root, head: r.head, arms, legs: r.legs };
-}
-export function makeActor(who: Cast): Actor {
+/** `armed` puts the hand launchers on T-Bone and Razor. */
+export function makeActor(who: Cast, armed = false): Actor {
   const eye = std(0x15100e, 0.2, 0.1), h = new Kit(); let b: { root: THREE.Group; arms: THREE.Object3D[] };
-  if (who === "pim" || who === "brannock") return unarmed(who, who === "pim" ? 0x0d6d78 : 0x7a3f1f);
+  if (who === "tbone" || who === "razor") return makeHero(who, "swat", { armed }); if (who === "chance") return makeHero("tbone", "civil"); if (who === "jake") return makeHero("razor", "civil");
   if (who === "volcana") { const v = new Volcana(), root = new THREE.Group(); v.obj.scale.setScalar(0.043); v.obj.position.set(0, -2.45, 0.6); v.animate(0.6, { speed: 0, roar: true }); root.add(v.obj); return { root, head: new THREE.Group(), arms: [] }; }
   if (who === "umbra" || who === "narrator") { const root = makeUmbra(); return { root, head: root, arms: [] }; }
-  if (who === "tam") { const r = unarmed("pim", 0x0d6d78); r.root.traverse((o: any) => { if (o.material?.color) { const c = o.material.color as THREE.Color; if (c.getHex() === 0x0d6d78) c.set(0x8a6a2a); } }); r.root.scale.setScalar(1.12); r.root.add(new Kit().add(std(0xe6a52f, 0, 0.9), tor(0.36, 0.13), [0, 2.02, 0], [HP, 0, 0]).add(std(0xe6a52f, 0, 0.9), box(0.2, 0.9, 0.08), [0.2, 1.6, -0.5]).build()); return { root: r.root, head: r.head, arms: r.arms }; }
+  if (who === "tam") return makeHero("tbone", "civil", { tam: true });
   if (who === "badsurat") { // toad-faced tyrant with too many eyes and somebody else's crown
     const sk = std(0x6f8a34, 0.05, 0.5), wart = std(0x93a83e, 0, 0.6), belly = std(0xc9c27a, 0, 0.7), plum = std(0x4a1f52, 0.25, 0.5), gold = std(0xe0a83a, 0.9, 0.25), iv = std(0xcfc39a, 0, 0.75), eyeb = glow(0xffc22a, 0.72), black = std(0x0c0a08, 0.2, 0.2); b = body(plum, gold, sk, 1.55, true); b.root.add(new Kit().add(belly, sph(0.6), [0, 1.1, -0.28], [0, 0, 0], [1.05, 0.95, 0.75]).add(gold, tor(0.66, 0.07), [0, 0.82, -0.12], [HP, 0, 0], [1.1, 0.95, 1]).add(std(0x7c1424, 0, 0.9), loft([[0.1, 1.15, 0.08, 0.72], [1, 0.9, 0.08, 0.62], [1.9, 0.6, 0.1, 0.3]], 20).rotateX(-HP)).build());
     h.add(sk, sph(0.68), [0, 0.42, 0], [0, 0, 0], [1.25, 0.82, 1]).add(sk, sph(0.5), [0, 0.18, -0.3], [0, 0, 0], [1.5, 0.62, 1]).add(black, box(1.16, 0.05, 0.2), [0, 0.18, -0.74], [0.1, 0, 0]).pair(iv, cone(0.085, 0.36, 8), [0.4, 0.34, -0.76]).pair(iv, cone(0.05, 0.2, 8), [0.16, 0.27, -0.82]); for (const [x, y, z, q] of [[0.4, 0.92, -0.22, 0.21], [0, 0.86, -0.42, 0.15], [0.66, 0.6, -0.36, 0.11]] as const) for (const s of x ? [-1, 1] : [1]) h.add(sk, sph(q * 1.25), [s * x, y, z + 0.04]).add(eyeb, sph(q), [s * x, y + 0.02, z - q * 0.45]).add(black, sph(q * 0.5), [s * x, y + 0.02, z - q * 1.22], [0, 0, 0], [0.5, 1.3, 0.5]); for (let i = 0; i < 16; i++) { const a = i * 2.4; h.add(wart, sph(0.05 + (i % 3) * 0.025, 8, 6), [Math.cos(a) * 0.72, 0.42 + Math.sin(i * 1.7) * 0.34, Math.sin(a) * 0.5 + 0.1]); } h.add(gold, new THREE.CylinderGeometry(0.4, 0.33, 0.26, 18, 1, true), [0, 1.1, 0.14], [0.12, 0, 0.1]); for (let i = 0; i < 6; i++) h.add(gold, cone(0.08, 0.24, 4), [Math.cos(i * 1.047) * 0.38, 1.32, 0.14 + Math.sin(i * 1.047) * 0.38]).add(glow(0xff3a50, 2), sph(0.045), [Math.cos(i * 1.047) * 0.4, 1.12, 0.14 + Math.sin(i * 1.047) * 0.4]);

@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { Kit, box, cone, cyl, glow, loft, makeHero, mir, plate, sph, std, tor } from "./core/models";
+import { Kit, box, cone, cyl, glow, loft, mir, plate, sph, std, tor } from "./core/models"; import { makeHero } from "./heroes";
 
 const HP = Math.PI / 2;
 // ---------------------------------------------------------------- city traffic
@@ -24,9 +24,9 @@ export function makeFerry(lit = true, power = 2.4) {
   const w = std(0xf3e6c4, 0.1, 0.55), y = std(0xe6a52f, 0.2, 0.5), d = std(0x3b3026, 0.4, 0.6), g = lit ? glow(0xffcf80, power) : std(0x1a1a1a), k = new Kit();
   k.add(y, loft([[-26, 0.4, 3, 2.6, 4], [-18, 5, 3.2, 2, 4], [16, 6, 3.2, 2, 5], [25, 4.6, 3, 2.4, 5]], 20)).add(w, box(9, 4.4, 34), [0, 7, 1]).add(w, box(7, 3.4, 18), [0, 10.8, -2]).add(y, cyl(1.3, 1.6, 7), [0, 15, 4]).add(d, cyl(1.35, 1.35, 1.2), [0, 18, 4]).pair(g, box(0.12, 1.1, 30), [4.55, 7.6, 1]).pair(g, box(0.12, 1, 15), [3.55, 11.2, -2]).add(g, box(5.4, 1, 0.12), [0, 11.4, -11.05]).add(d, cyl(0.12, 0.12, 12, 6), [0, 17, -8]).pair(y, tor(0.8, 0.22, 18), [4.7, 6, -12], [0, HP, 0]); return k.build();
 }
-/** Talon's canvas mail glider, long before the jet. */
+/** Chance's canvas mail glider, long before the jet. */
 export function makeGlider() {
-  const c = std(0xe8d3a2, 0, 0.85), w = std(0x6d4526, 0.1, 0.7), r = std(0xb4481c, 0.1, 0.6), k = new Kit(); k.add(c, loft([[-4.5, 0.3, 0.3, 0], [-2.5, 0.7, 0.7, 0], [2, 0.5, 0.6, 0.1], [5.5, 0.12, 0.2, 0.3]])).pair(c, plate([[0.4, -2], [9, -1], [9.6, 0.2], [0.4, 0.6]], 0.12), [0, 0.9, 0], [0, 0, 0.08]).pair(w, cyl(0.05, 0.05, 1.6, 6), [2.4, 0.3, -0.7], [0, 0, -0.9]).add(r, plate([[0, 4.4], [2.2, 5.4], [2.2, 6.4], [0, 6]], 0.1), [0, 0.2, 0], [0, 0, HP]).pair(r, plate([[0, 4.4], [2.6, 5.4], [2.6, 6.2], [0, 6]], 0.1), [0, 0.35, 0]).add(w, cyl(0.12, 0.12, 0.6), [0, 0, -4.7], [HP, 0, 0]); const h = makeHero("pim").head; h.removeFromParent(); h.scale.setScalar(0.7); h.position.set(0, 0.55, -1.2); const o = k.build(); o.add(h); return o;
+  const c = std(0xe8d3a2, 0, 0.85), w = std(0x6d4526, 0.1, 0.7), r = std(0xb4481c, 0.1, 0.6), k = new Kit(); k.add(c, loft([[-4.5, 0.3, 0.3, 0], [-2.5, 0.7, 0.7, 0], [2, 0.5, 0.6, 0.1], [5.5, 0.12, 0.2, 0.3]])).pair(c, plate([[0.4, -2], [9, -1], [9.6, 0.2], [0.4, 0.6]], 0.12), [0, 0.9, 0], [0, 0, 0.08]).pair(w, cyl(0.05, 0.05, 1.6, 6), [2.4, 0.3, -0.7], [0, 0, -0.9]).add(r, plate([[0, 4.4], [2.2, 5.4], [2.2, 6.4], [0, 6]], 0.1), [0, 0.2, 0], [0, 0, HP]).pair(r, plate([[0, 4.4], [2.6, 5.4], [2.6, 6.2], [0, 6]], 0.1), [0, 0.35, 0]).add(w, cyl(0.12, 0.12, 0.6), [0, 0, -4.7], [HP, 0, 0]); const h = makeHero("tbone", "civil").head; h.removeFromParent(); h.scale.setScalar(0.7); h.position.set(0, 0.55, -1.2); const o = k.build(); o.add(h); return o;
 }
 
 // ---------------------------------------------------------------- enemies

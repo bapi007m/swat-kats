@@ -1,7 +1,7 @@
 # SWAT Kats: Turbokat
 
-A 3D action game that runs in the browser, built with Bun, TypeScript and Three.js. Talon, a red panda pilot,
-and Wrecker, a badger who builds things, protect Megakat City with the Turbokat jet, the Cyclotron motorcycle,
+A 3D action game that runs in the browser, built with Bun, TypeScript and Three.js. T-Bone, the pilot,
+and Razor, the missile operator, protect Megakat City with the Turbokat jet, the Cyclotron motorcycle,
 the Hovertron hovercraft and the Turbomole digger. The story is "The Night the Light Went Out", in nine chapters.
 
     bun install
@@ -30,12 +30,14 @@ Chapters open one after another. To play any chapter, and visit the Watch Tower,
 Finishing chapter 9 adds the Watch Tower, a space station in orbit: dock with G, walk about and meet its crew.
 
 Missiles: SEEKER for fast fliers, HAMMER for armour, HAIL for swarms, HUSH for shields. V takes
-Wrecker's suggestion. The jet also has the Nova Lance (L): lock on to one target, press F, and one hit destroys it.
+Razor's suggestion. The jet also has the Nova Lance (L): lock on to one target, press F, and one hit destroys it.
 
 ## Code
 
 - `src/story.ts` chapters, cutscenes and dialogue; `cine.ts` plays the cutscenes
 - `src/wreck.ts` what happens when the jet shoots the city: damage, collapses, crashes, fire and rubble
+- `src/heroes.ts` T-Bone and Razor in flight gear, and Chance and Jake, who they are off duty
+- `src/sculpt.ts` smooth sculpted bodies, painted colour, flat cartoon shading and ink outlines
 - `src/city.ts` the city; `moods.ts` skies and light
 - `src/airport.ts` the airport's ground, terminals, fence and ground crew; `airliners.ts` the passenger jets; `timetable.ts` gates, taxi routes and the 15-minute flight schedule
 - `src/island.ts` Emberwake Island, its volcano and people; `volcana.ts` the giant (the mission itself is in `air.ts`)

@@ -119,35 +119,6 @@ export function makeNode() { return new Kit().add(glow(0xffb030, 3), new THREE.I
 
 export interface Rig { root: THREE.Group; torso: THREE.Group; legs: THREE.Group[]; arms: THREE.Group[]; tail?: THREE.Group; muzzle: THREE.Object3D; head: THREE.Group }
 
-/** Talon (red panda pilot) and Wrecker (badger gunner). Facing -z, feet at y = 0. */
-export function makeHero(who: "pim" | "brannock"): Rig {
-  const pim = who === "pim", B = pim ? 1 : 1.28;
-  const fur = std(pim ? 0xb4481c : 0x6d7078, 0, 0.85), pale = std(0xf3e8d8, 0, 0.85), dk = std(pim ? 0x3a1a12 : 0x24262b, 0, 0.8);
-  const suit = std(pim ? 0x0d6d78 : 0x7a3f1f, 0.15, 0.6), arm = std(pim ? 0xe9e3d3 : 0x2f5d50, 0.5, 0.35), cop = std(0xc8703a, 0.9, 0.3), eye = std(0x14100e, 0.2, 0.1), lens = std(0x08222a, 0.9, 0.08, { emissive: pim ? 0x1a8896 : 0x8a4a10, emissiveIntensity: 0.8 }), hot = glow(pim ? 0x4ff0ff : 0xffa040, 3), steel = std(0x2a3036, 0.85, 0.35);
-  const root = new THREE.Group(), torso = new Kit()
-    .add(suit, cap(0.46 * B, 0.5), [0, 1.35, 0], [0, 0, 0], [1, 1, 0.8]).add(arm, loft([[-0.42 * B, 0.3 * B, 0.28, 1.6, 3], [0, 0.52 * B, 0.36, 1.58, 3], [0.38 * B, 0.36 * B, 0.3, 1.6, 3]]))
-    .add(cop, tor(0.46 * B, 0.06), [0, 1.05, 0], [Math.PI / 2, 0, 0], [1, 0.82, 1]).add(steel, box(0.6 * B, 0.62, 0.3), [0, 1.55, 0.48 * B]).pair(hot, box(0.07, 0.4, 0.05), [0.18, 1.55, 0.66 * B])
-    .pair(arm, sph(0.25 * B), [0.55 * B, 1.8, 0]).add(cop, cyl(0.3, 0.34, 0.12), [0, 2.0, 0]).build() as THREE.Group;
-  const hk = new Kit().add(fur, sph(0.5), [0, 0.38, 0], [0, 0, 0], [1.08, 0.94, 0.95]).add(pale, sph(0.27), [0, 0.24, -0.4], [0, 0, 0], [1.05, 0.72, 1]).add(eye, sph(0.09), [0, 0.33, -0.67], [0, 0, 0], [1.2, 0.8, 0.8]);
-  if (pim) hk.pair(pale, sph(0.17), [0.32, 0.24, -0.28]).pair(fur, cone(0.2, 0.34), [0.36, 0.86, 0.02], [0, 0, -0.35]).pair(pale, cone(0.13, 0.24), [0.36, 0.84, -0.09], [0, 0, -0.35]);
-  else hk.add(pale, sph(0.17), [0, 0.62, -0.24], [0.5, 0, 0], [0.8, 0.5, 2.0]).pair(dk, sph(0.17), [0.25, 0.46, -0.32], [0, 0, 0], [0.7, 1.1, 0.8]).pair(dk, sph(0.15), [0.42, 0.74, 0.05]).pair(pale, sph(0.09), [0.43, 0.77, -0.05]);
-  hk.pair(lens, sph(0.155), [0.21, 0.48, -0.4], [0, 0, 0], [1, 0.85, 0.6]).pair(cop, tor(0.155, 0.035, 20), [0.21, 0.48, -0.44]).add(steel, tor(0.5, 0.045), [0, 0.5, 0], [Math.PI / 2 - 0.08, 0, 0], [1.06, 0.95, 1.6]);
-  const head = hk.build(); head.position.y = 2.02; torso.add(head); root.add(torso);
-  const legs = [-1, 1].map(s => { const l = new Kit().add(suit, cap(0.19 * B, 0.36), [0, -0.3, 0]).add(arm, cap(0.17 * B, 0.2), [0, -0.68, 0]).add(steel, box(0.32 * B, 0.2, 0.52), [0, -0.86, -0.08]).build(); l.position.set(s * 0.24 * B, 0.96, 0); root.add(l); return l; });
-  const muzzle = new THREE.Object3D();
-  const arms = [-1, 1].map(s => {
-    const k = new Kit().add(suit, cap(0.14 * B, 0.3), [0, 0, -0.22], [Math.PI / 2, 0, 0]).add(arm, cap(0.15 * B, 0.2), [0, 0, -0.62], [Math.PI / 2, 0, 0]).add(dk, sph(0.15 * B), [0, 0, -0.84]);
-    if (pim) k.add(steel, box(0.13, 0.22, 0.6), [0, 0.08, -1.05]).add(hot, box(0.05, 0.05, 0.5), [0, 0.2, -1.08]);
-    else if (s > 0) k.add(steel, box(0.3, 0.34, 1.3), [-0.25, 0.05, -1.05]).pair(steel, cyl(0.1, 0.1, 0.7), [0.09, 0.1, -1.9], [Math.PI / 2, 0, 0]).add(hot, box(0.34, 0.06, 0.6), [-0.25, 0.24, -1.1]);
-    const a = k.build(); a.position.set(s * 0.52 * B, 1.68, 0); a.rotation.y = s * (pim ? 0.22 : 0.4); torso.add(a); return a;
-  });
-  muzzle.position.set(0, 1.7, -1.5); torso.add(muzzle);
-  const tk = new Kit(); // ringed tail for Talon, stub for Wrecker
-  if (pim) for (let i = 0; i < 7; i++) tk.add(i % 2 ? pale : fur, sph(0.2 + Math.sin(i / 6 * 3.1) * 0.08), [0, Math.sin(i * 0.35) * 0.35, 0.15 + i * 0.22]); else tk.add(fur, sph(0.2), [0, 0, 0.2]);
-  const tail = tk.build(); tail.position.set(0, 0.98, 0.32 * B); root.add(tail);
-  return { root, torso, legs, arms, tail, muzzle, head };
-}
-
 /** Clockwork infantry. */
 export function makeHusk(kind: "crawler" | "trooper" | "brute"): Rig {
   const m = foeMats(), root = new THREE.Group(), muzzle = new THREE.Object3D(); let torso: THREE.Group, legs: THREE.Group[] = [], arms: THREE.Group[] = [];

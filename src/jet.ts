@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { Kit, box, cone, cyl, glow, loft, makeHero, plate, sph, std, tor } from "./core/models";
+import { Kit, box, cone, cyl, glow, loft, plate, sph, std, tor } from "./core/models";
 import { clamp, damp } from "./core/engine";
 
 type P2 = [number, number]; type P3 = [number, number, number];
@@ -95,7 +95,7 @@ export class Jet {
   space(out: number, power: number) {
     const e = out * out * (3 - 2 * out); for (const p of this.pods) { p.g.visible = out > 0.02; p.g.position.lerpVectors(p.from, p.to, e); p.g.scale.setScalar(0.35 + 0.65 * Math.min(1, out * 1.6)); p.f.forEach((m, i) => { const u = (m.material as THREE.ShaderMaterial).uniforms; m.visible = out > 0.95 && power > 0.02; m.scale.z = Math.max(0.01, (0.8 + power * 8) * (i ? 0.62 : 1) * (1 + Math.sin(this.t * 63 + i * 5 + p.to.x) * 0.08)); u.p!.value = power * 1.2; u.t!.value = this.t; }); }
   }
-  /** Are Talon and Wrecker in their seats? */
+  /** Are T-Bone and Razor in their seats? */
   aboard(v: boolean) { for (const h of this.heads) h.visible = v; }
   fire(side: number) { this.recoil[side > 0 ? 0 : 1] = 1; this.heat = Math.min(1, this.heat + 0.035); }
   animate(dt: number, p: Pose) {
