@@ -57,3 +57,4 @@ Razor's suggestion. The jet also has the Nova Lance (L): lock on to one target, 
 
 There are no image, model or audio files: everything is generated in code.
 Add `#debug` to the address for the test hooks on `window.game`.
+# swat-kats
